@@ -1,0 +1,2 @@
+"""Domain-слой responsible-engine."""
+

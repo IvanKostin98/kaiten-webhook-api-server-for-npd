@@ -1,0 +1,2 @@
+"""Infrastructure-слой responsible-engine."""
+

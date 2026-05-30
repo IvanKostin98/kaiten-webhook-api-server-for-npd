@@ -1,0 +1,92 @@
+services:
+  npd-workflow-engine:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-workflow-engine
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "microservices.npd_workflow_engine.entrypoint"]
+
+  npd-domain-engine-main:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-domain-engine-main
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - KAFKA_TOPIC_DOMAIN_COMMANDS=${KAFKA_TOPIC_DOMAIN_COMMANDS_MAIN:-npd.domain.commands.main}
+      - KAFKA_GROUP_ID_DOMAIN=${KAFKA_GROUP_ID_DOMAIN_MAIN:-npd-domain-main-g}
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "microservices.npd_domain_engine.entrypoint"]
+
+  npd-domain-engine-trigger:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-domain-engine-trigger
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - KAFKA_TOPIC_DOMAIN_COMMANDS=${KAFKA_TOPIC_DOMAIN_COMMANDS_TRIGGER:-npd.domain.commands.trigger}
+      - KAFKA_GROUP_ID_DOMAIN=${KAFKA_GROUP_ID_DOMAIN_TRIGGER:-npd-domain-trigger-g}
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "microservices.npd_domain_engine.entrypoint"]
+
+  npd-api-report-query:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-api-report-query
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TZ=Europe/Moscow
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "microservices.npd_api_report_query.entrypoint"]
+
+  npd-log-to-bd:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-log-to-bd
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "microservices.npd_log_to_bd.entrypoint"]
+
+  npd-bot-service:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-bot-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "microservices.bot.entrypoint"]
+
+  npd-bot-subscription:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-bot-subscription
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "microservices.bot.subscription_entrypoint"]

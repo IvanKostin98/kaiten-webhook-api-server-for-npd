@@ -1,0 +1,17 @@
+fastapi==0.104.1
+uvicorn==0.24.0
+loguru==0.7.2
+aiohttp==3.9.1
+pydantic==2.5.0
+pyyaml==6.0.1
+python-multipart==0.0.6
+python-dotenv==1.0.0
+kafka-python==2.0.2
+asyncpg==0.29.0
+psycopg[binary]==3.1.18
+pandas==2.1.4
+urllib3==2.1.0
+redis==5.0.1
+yandex-bot-client
+pytest==8.3.3
+pytest-asyncio==0.24.0

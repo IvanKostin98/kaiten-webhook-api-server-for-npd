@@ -1,0 +1,2 @@
+"""Application-слой responsible-engine."""
+

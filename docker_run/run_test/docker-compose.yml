@@ -1,0 +1,93 @@
+services:
+  npd-test-workflow-engine:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-test-workflow-engine
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs-test:/app/logs
+    command: ["python", "-m", "microservices.npd_workflow_engine.entrypoint"]
+
+  # Два доменных воркера (параллельные очереди): MAIN_BOARD vs триггер/прочие доски — см. KAFKA_TOPIC_DOMAIN_COMMANDS_* в .env.
+  npd-test-domain-engine-main:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-test-domain-engine-main
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - KAFKA_TOPIC_DOMAIN_COMMANDS=${KAFKA_TOPIC_DOMAIN_COMMANDS_MAIN:-npd.test.domain.commands.main}
+      - KAFKA_GROUP_ID_DOMAIN=${KAFKA_GROUP_ID_DOMAIN_MAIN:-npd-test-domain-main-g}
+    volumes:
+      - ./logs-test:/app/logs
+    command: ["python", "-m", "microservices.npd_domain_engine.entrypoint"]
+
+  npd-test-domain-engine-trigger:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-test-domain-engine-trigger
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - KAFKA_TOPIC_DOMAIN_COMMANDS=${KAFKA_TOPIC_DOMAIN_COMMANDS_TRIGGER:-npd.test.domain.commands.trigger}
+      - KAFKA_GROUP_ID_DOMAIN=${KAFKA_GROUP_ID_DOMAIN_TRIGGER:-npd-test-domain-trigger-g}
+    volumes:
+      - ./logs-test:/app/logs
+    command: ["python", "-m", "microservices.npd_domain_engine.entrypoint"]
+
+  npd-test-api-report-query:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-test-api-report-query
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TZ=Europe/Moscow
+    volumes:
+      - ./logs-test:/app/logs
+    command: ["python", "-m", "microservices.npd_api_report_query.entrypoint"]
+
+  npd-test-log-to-bd:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-test-log-to-bd
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs-test:/app/logs
+    command: ["python", "-m", "microservices.npd_log_to_bd.entrypoint"]
+
+  npd-test-bot-service:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-test-bot-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs-test:/app/logs
+    command: ["python", "-m", "microservices.bot.entrypoint"]
+
+  npd-test-bot-subscription:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: npd-test-bot-subscription
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs-test:/app/logs
+    command: ["python", "-m", "microservices.bot.subscription_entrypoint"]
